@@ -7,7 +7,7 @@
 This repository hosts the implementation of **MCFNet**, a *Multi-Scale Cross-Frequency Network* designed for accurate recognition of crop nutrient deficiencies from RGB leaf images.  
 The method integrates **spectral-domain modeling**, **multi-scale attention**, and **contrastive regularization** to enhance robustness and interpretability in agricultural visual diagnosis.
 
-> 🧪 *This work is under peer review. Only partial source code and demonstration scripts are currently provided.*
+> 🧪 *Due to laboratory regulations, the source code of the model is not allowed to be released before the article is officially published. Only partial source code and demonstration scripts are currently provided.*
 
 ---
 
