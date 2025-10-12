@@ -178,5 +178,5 @@ class ResNeXt(nn.Module):
 
 
 def resnext50(num_classes=1000):
-    """Factory for MCFNet-ResNeXt50 backbone with stage-specific blocks."""
+
     return ResNeXt(num_classes=num_classes)
