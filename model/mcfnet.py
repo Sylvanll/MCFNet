@@ -131,7 +131,7 @@ class Stage34Block(nn.Module):
 
 class MCFnet(nn.Module):
     def __init__(self, num_classes=1000, groups=32, width_per_group=4):
-        super(ResNeXt, self).__init__()
+        super(MCFnet, self).__init__()
         self.in_channels = 64
         self.groups = groups
         self.width_per_group = width_per_group
