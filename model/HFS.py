@@ -36,38 +36,29 @@ class MultiFrequencyChannelAttention(nn.Module):
                  frequency_selection='top',
                  reduction=16):
         super(MultiFrequencyChannelAttention, self).__init__()
-
         assert frequency_branches in [1, 2, 4, 8, 16, 32]
         frequency_selection = frequency_selection + str(frequency_branches)
-
         self.num_freq = frequency_branches
         self.dct_h = dct_h
         self.dct_w = dct_w
-
         mapper_x, mapper_y = get_freq_indices(frequency_selection)
         self.num_split = len(mapper_x)
         mapper_x = [temp_x * (dct_h // 7) for temp_x in mapper_x]
         mapper_y = [temp_y * (dct_w // 7) for temp_y in mapper_y]
-
         assert len(mapper_x) == len(mapper_y)
-
 
         for freq_idx in range(frequency_branches):
             self.register_buffer('dct_weight_{}'.format(freq_idx), self.get_dct_filter(dct_h, dct_w, mapper_x[freq_idx], mapper_y[freq_idx], in_channels))
-
         self.fc = nn.Sequential(
             nn.Conv2d(in_channels, in_channels // reduction, kernel_size=1, stride=1, padding=0, bias=False),
             nn.ReLU(inplace=True),
             nn.Conv2d(in_channels // reduction, in_channels, kernel_size=1, stride=1, padding=0, bias=False))
-
         self.average_channel_pooling = nn.AdaptiveAvgPool2d(1)
         self.max_channel_pooling = nn.AdaptiveMaxPool2d(1)
 
     def forward(self, x):
         batch_size, C, H, W = x.shape
-
         x_pooled = x
-
         if H != self.dct_h or W != self.dct_w:
             x_pooled = torch.nn.functional.adaptive_avg_pool2d(x, (self.dct_h, self.dct_w))
 
@@ -81,12 +72,9 @@ class MultiFrequencyChannelAttention(nn.Module):
         multi_spectral_feature_avg = multi_spectral_feature_avg / self.num_freq
         multi_spectral_feature_max = multi_spectral_feature_max / self.num_freq
         multi_spectral_feature_min = multi_spectral_feature_min / self.num_freq
-
-
         multi_spectral_avg_map = self.fc(multi_spectral_feature_avg).view(batch_size, C, 1, 1)
         multi_spectral_max_map = self.fc(multi_spectral_feature_max).view(batch_size, C, 1, 1)
         multi_spectral_min_map = self.fc(multi_spectral_feature_min).view(batch_size, C, 1, 1)
-
         multi_spectral_attention_map = F.sigmoid(multi_spectral_avg_map + multi_spectral_max_map + multi_spectral_min_map)
 
         return x * multi_spectral_attention_map.expand_as(x)
@@ -118,13 +106,11 @@ class MFMSAttentionBlock(nn.Module):
                  min_resolution=8,
                  groups=32):
         super(MFMSAttentionBlock, self).__init__()
-
         self.scale_branches = scale_branches
         self.frequency_branches = frequency_branches
         self.block_repetition = block_repetition
         self.min_channel = min_channel
         self.min_resolution = min_resolution
-
         self.multi_scale_branches = nn.ModuleList([])
         for scale_idx in range(scale_branches):
             inter_channel = in_channels // 2**scale_idx
@@ -175,3 +161,4 @@ class MFMSAttentionBlock(nn.Module):
         feature_aggregation += x
 
         return feature_aggregation
+
