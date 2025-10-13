@@ -129,7 +129,7 @@ class Stage34Block(nn.Module):
         out = self.relu(fused + b3)
         return out
 
-class ResNeXt(nn.Module):
+class MCFnet(nn.Module):
     def __init__(self, num_classes=1000, groups=32, width_per_group=4):
         super(ResNeXt, self).__init__()
         self.in_channels = 64
@@ -177,6 +177,6 @@ class ResNeXt(nn.Module):
         return x
 
 
-def resnext50(num_classes=1000):
+def mcfnet(num_classes=1000):
 
-    return ResNeXt(num_classes=num_classes)
+    return MCFnet(num_classes=num_classes)
